@@ -1,0 +1,145 @@
+// Chess board - built from the React tic-tac-toe tutorial structure
+// https://react.dev/learn/tutorial-tic-tac-toe
+import { useState } from 'react';
+
+/*
+  The board is stored as a flat array of 64 squares (just like the 9-square array in tic-tac-toe).
+  Index 0 is the top-left square (a8) and index 63 is the bottom-right square (h1),
+  which is how the board looks from White's side:
+
+      a  b  c  d  e  f  g  h
+  8   0  1  2  3  4  5  6  7
+  7   8  9 10 11 12 13 14 15
+  ...
+  1  56 57 58 59 60 61 62 63
+
+  Nothing is placed on the squares yet (every value is null)
+*/
+const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']; // columns, left to right
+const BOARD_SIZE = 8;
+
+const  PIECE_IMAGES = {
+pawn: '/images/chessPawn.png',
+rook: '/images/chessRook.png',
+knight:'/images/chessKnight.png',
+bishop:'/images/chessBishop.png',
+queen:'/images/chessQueen.png',
+king: '/images/chessKing.png',
+};
+
+function createStartingBoard() {
+  // start with 64 empty squares
+  const board = Array(BOARD_SIZE * BOARD_SIZE).fill(null);
+
+  // the order of pieces on the back row, left to right
+  const backRank = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+
+  // go through the 8 columns, one at a time
+  for (let col = 0; col < BOARD_SIZE; col++) {
+    board[col] = { type: backRank[col], color: 'black' };   // black back row
+   board[8 + col] = { type: 'pawn', color: 'black' };          // black pawns
+board[48 + col] = { type: 'pawn', color: 'white' };           // white pawns
+board[56 + col] = { type: backRank[col], color: 'white' };    // white back row
+  }
+
+  return board;
+}
+
+
+// Convert an index (0-63) into the chess name of the square, e.g. 0 -> "a8", 28 -> "e5", 63 -> "h1"
+function squareName(i) {
+  const row = Math.floor(i / BOARD_SIZE); // 0 = top row
+  const col = i % BOARD_SIZE;             // 0 = left column
+  return FILES[col] + (BOARD_SIZE - row); // top row is rank 8
+}
+
+/*
+  Square is the same idea as in tic-tac-toe: it receives its value and an onSquareClick function.
+  New props:
+    isLight    - true for light squares, false for dark squares (the checkerboard pattern)
+    isSelected - true if this square is the one currently clicked
+    rankLabel / fileLabel - the 1-8 / a-h coordinates, shown only along the left and bottom edges
+*/
+function Square({ value, isLight, isSelected, rankLabel, fileLabel, onSquareClick }) {
+  let className = 'square ' + (isLight ? 'light' : 'dark');
+  if (isSelected) {
+    className += ' selected';
+  }
+  return (
+    <button className={className} onClick={onSquareClick}>
+  {value && (
+    <img
+      className={'piece ' + value.color}
+      src={PIECE_IMAGES[value.type]}
+      alt={value.color + ' ' + value.type}
+    />
+  )}
+      {rankLabel && <span className="coord rank">{rankLabel}</span>}
+      {fileLabel && <span className="coord file">{fileLabel}</span>}
+    </button>
+  );
+}
+
+function Board({ squares, selected, onSquareClick }) {
+  /*
+    Array.from({ length: 8 }, (_, row) => ...) creates 8 rows,
+    and the inner one creates 8 squares per row.
+  */
+  const rows = Array.from({ length: BOARD_SIZE }, (_, row) => {
+    const rowSquares = Array.from({ length: BOARD_SIZE }, (_, col) => {
+      const i = row * BOARD_SIZE + col; // convert (row, col) into the flat array index
+
+      // Checkerboard pattern: a square is light when row + col is even.
+      // (a8 at row 0, col 0 is a light square - and a1 is dark, as on a real board.)
+      const isLight = (row + col) % 2 === 0;
+
+      return (
+        <Square
+          key={i}
+          value={squares[i]}
+          isLight={isLight}
+          isSelected={selected === i}
+          rankLabel={col === 0 ? BOARD_SIZE - row : null}          // rank numbers on the left edge
+          fileLabel={row === BOARD_SIZE - 1 ? FILES[col] : null}   // file letters on the bottom edge
+          onSquareClick={() => onSquareClick(i)}
+        />
+      );
+    });
+
+    return (
+      <div className="board-row" key={row}>
+        {rowSquares}
+      </div>
+    );
+  });
+
+  return <div className="board">{rows}</div>;
+}
+
+// The "export default" tells index.js file to use the Game component as the top-level component
+export default function Game() {
+    
+    
+  // 64 empty squares.
+  const [squares] = useState(createStartingBoard());
+  // Which square (0-63) is currently selected, or null if none.
+  const [selected, setSelected] = useState(null);
+
+  // Clicking the selected square again un-selects it.
+  function handleSquareClick(i) {
+    setSelected(selected === i ? null : i);
+  }
+
+  const status = selected === null
+    ? 'Click a square'
+    : 'Selected square: ' + squareName(selected);
+
+  return (
+    <div className="game">
+      <div className="game-board">
+        <div className="status">{status}</div>
+        <Board squares={squares} selected={selected} onSquareClick={handleSquareClick} />
+      </div>
+    </div>
+  );
+}

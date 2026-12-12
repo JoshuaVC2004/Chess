@@ -1,0 +1,59 @@
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- Things to do to use React
+    React 19: released September 2026
+    Use an Import Map for React 19 ESM (ECMA Script Modules)
+    Browswers need this to use import/export statement 
+     -->
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19?dev",
+          "react-dom": "https://esm.sh/react-dom@19?dev",
+          "react-dom/client": "https://esm.sh/react-dom@19/client?dev"
+        }
+      }
+    </script>
+
+    <!-- Babel standalone for parsing JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin="anonymous"></script>
+    
+    <title>React Hello</title>    
+</head>
+<body>
+    <!--React Logo-->
+    <svg width="10%" height="10%" viewBox="-10.5 -9.45 21 18.9" fill="none" 
+        xmlns="http://www.w3.org/2000/svg" 
+        class="text-sm me-0 w-10 h-10 text-link dark:text-link-dark flex origin-center transition-all ease-in-out">
+        <circle cx="0" cy="0" r="2" fill="#2785ab"></circle>
+        <g stroke="#2785ab" stroke-width="1" fill="none">
+            <ellipse rx="10" ry="4.5"></ellipse><ellipse rx="10" ry="4.5" transform="rotate(60)"></ellipse>
+            <ellipse rx="10" ry="4.5" transform="rotate(120)"></ellipse></g>
+    </svg>
+
+    <div id="hello">
+        <!-- This element's contents will be replaced with your component. -->
+    </div>
+    <div id="uploader">
+        <!-- This element's contents will be replaced with your component. -->
+    </div>
+
+    
+    <!-- Load our React component. -->
+    <script src="./javascripts/reactHello.js" type="text/babel" data-type="module"></script>
+    <script src="./javascripts/reactUploader.js" type="text/babel" data-type="module"></script>
+    <!--
+        Browsers do not understand React's JSX. It should be transformed into regular javaScript. 
+        To do this, a compiler is needed. The compiler that does this is Babel.
+        We should ideally pre-compile the code and inject it into the browser, 
+        but for simple example like “Hello World”, 
+        Babel provides a standalone compiler that can be used in the browser. 
+        The compiler needs to be told which scripts should be transformed, so include type="text/babel"
+        
+        data-type="module"
+        allowing import statements (e.g., import React, { useState } from 'react') 
+        to work correctly with the import map.
+    -->
+</body>
+</html>

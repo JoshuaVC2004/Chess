@@ -1,0 +1,148 @@
+* {
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: sans-serif;
+    margin: 20px;
+    padding: 0;
+  }
+  
+  h1 {
+    margin-top: 0;
+    font-size: 22px;
+  }
+  
+  h2 {
+    margin-top: 0;
+    font-size: 20px;
+  }
+  
+  h3 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  
+  h4 {
+    margin-top: 0;
+    font-size: 16px;
+  }
+  
+  h5 {
+    margin-top: 0;
+    font-size: 14px;
+  }
+  
+  h6 {
+    margin-top: 0;
+    font-size: 12px;
+  }
+  
+  code {
+    font-size: 1.2em;
+  }
+  
+  ul {
+    padding-inline-start: 20px;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: sans-serif;
+    margin: 20px;
+    padding: 0;
+  }
+  
+  /* ---- Chess board ---- */
+  .board {
+    display: inline-block;
+    border: 3px solid #5b3a29;
+  }
+
+  /* each rank (row) of 8 squares sits side by side */
+  .board-row {
+    display: flex;
+  }
+
+  .square {
+    position: relative; /* lets the coordinate labels sit in the corners */
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    font-size: 40px;    /* sized for the chess piece images/symbols added later */
+    line-height: 1;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .square.light {
+    background: #f0d9b5;
+  }
+
+  .square.dark {
+    background: #b58863;
+  }
+
+  /* highlight for the clicked square */
+  .square.selected {
+    background: #f6f669;
+  }
+
+  /* rank (1-8) and file (a-h) labels, drawn in the corner of the edge squares */
+  .coord {
+    position: absolute;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+    pointer-events: none; /* clicks go through to the square */
+  }
+
+  .coord.rank {
+    top: 3px;
+    left: 3px;
+  }
+
+  .coord.file {
+    bottom: 3px;
+    right: 3px;
+  }
+
+  /* label colour is the opposite of the square so it stays readable */
+  .square.light .coord {
+    color: #b58863;
+  }
+
+  .square.dark .coord {
+    color: #f0d9b5;
+  }
+
+  .status {
+    margin-bottom: 10px;
+  }
+  .game {
+    display: flex;
+    flex-direction: row;
+  }
+  
+  .game-info {
+    margin-left: 20px;
+  }
+  /* all chess piece images */
+.piece {
+  width: 40px;                  /* exactly 2x the original 20px, so pixels stay even */
+  height: 40px;
+  image-rendering: pixelated;   /* keeps the pixel art sharp instead of blurry */
+  display: block;
+  margin: 0 auto;               /* centers the piece in the square */
+}
+
+/* the black side: darken the cream pieces */
+.piece.black {
+  filter: brightness(0.35);
+}
