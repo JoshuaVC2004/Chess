@@ -118,7 +118,11 @@ function Board({ squares, selected, onSquareClick }) {
 
 // The "export default" tells index.js file to use the Game component as the top-level component
 export default function Game() {
-    
+  // Reads the username that the login form added to the address bar.
+  // window.location.search is the part of the URL starting at the "?", e.g. "?username=Josh"
+  const params = new URLSearchParams(window.location.search);
+  // .get('username') returns "Josh".
+  const username = params.get('username') || 'Guest';
     
   // 64 empty squares.
   const [squares] = useState(createStartingBoard());
@@ -137,6 +141,7 @@ export default function Game() {
   return (
     <div className="game">
       <div className="game-board">
+          <div className="player">Playing as: {username}</div>
         <div className="status">{status}</div>
         <Board squares={squares} selected={selected} onSquareClick={handleSquareClick} />
       </div>
