@@ -1,6 +1,7 @@
 // Chess board - built from the React tic-tac-toe tutorial structure
 // https://react.dev/learn/tutorial-tic-tac-toe
 import { useState } from 'react';
+import useMultiplayer from './useMultiplayer';
 
 /*
   The board is stored as a flat array of 64 squares (just like the 9-square array in tic-tac-toe).
@@ -123,6 +124,8 @@ export default function Game() {
   const params = new URLSearchParams(window.location.search);
   // .get('username') returns "Josh".
   const username = params.get('username') || 'Guest';
+  const room = params.get('room');
+const { color, players, connection, error } = useMultiplayer(room, username);
     
   // 64 empty squares.
   const [squares] = useState(createStartingBoard());
@@ -137,11 +140,25 @@ export default function Game() {
   const status = selected === null
     ? 'Click a square'
     : 'Selected square: ' + squareName(selected);
-
+let multiplayerStatus;
+if (!room) {
+  multiplayerStatus = 'No room code, so you are playing offline';
+} else if (connection === 'connecting') {
+  multiplayerStatus = 'Connecting...';
+} else if (connection === 'waiting') {
+  multiplayerStatus = 'You are ' + color + '. Waiting for an opponent...';
+} else if (connection === 'playing') {
+  multiplayerStatus = 'You are ' + color + '. ' + players.white + ' (white) vs ' + players.black + ' (black)';
+} else if (connection === 'error') {
+  multiplayerStatus = 'Error: ' + error;
+} else {
+  multiplayerStatus = 'Disconnected from the server';
+}
   return (
     <div className="game">
       <div className="game-board">
           <div className="player">Playing as: {username}</div>
+          <div className="multiplayer-status">{multiplayerStatus}</div>
         <div className="status">{status}</div>
         <Board squares={squares} selected={selected} onSquareClick={handleSquareClick} />
       </div>
