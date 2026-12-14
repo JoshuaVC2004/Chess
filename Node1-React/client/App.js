@@ -31,7 +31,7 @@ king: '/images/chessKing.png',
 function createStartingBoard() {
   // start with 64 empty squares
   const board = Array(BOARD_SIZE * BOARD_SIZE).fill(null);
-
+/*
   // the order of pieces on the back row, left to right
   const backRank = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
 
@@ -42,7 +42,10 @@ function createStartingBoard() {
 board[48 + col] = { type: 'pawn', color: 'white' };           // white pawns
 board[56 + col] = { type: backRank[col], color: 'white' };    // white back row
   }
-
+*/
+  for (const piece of pieces) { // I think something like this will work better for automating the moving of pieces
+    board[piece.yCoord * BOARD_SIZE + piece.xCoord] = piece;
+  }
   return board;
 }
 
@@ -175,40 +178,44 @@ function createPiece(type, color, xCoord, yCoord) {
   this.yCoord = yCoord;
 }
 
+const pieces = [
+// originally these all were set up as "const colorPiece = new createPiece()" but I realized
+// we can just create and delete copies of the pieces rather than keeping track of them all
 // Black pieces
-const blackPawn1 = new createPiece('pawn', 'black', 0, 6);
-const blackPawn2 = new createPiece('pawn', 'black', 1, 6);
-const blackPawn3 = new createPiece('pawn', 'black', 2, 6);
-const blackPawn4 = new createPiece('pawn', 'black', 3, 6);
-const blackPawn5 = new createPiece('pawn', 'black', 4, 6);
-const blackPawn6 = new createPiece('pawn', 'black', 5, 6);
-const blackPawn7 = new createPiece('pawn', 'black', 6, 6);
-const blackPawn8 = new createPiece('pawn', 'black', 7, 6);
+new createPiece('pawn', 'black', 0, 6),
+new createPiece('pawn', 'black', 1, 6),
+new createPiece('pawn', 'black', 2, 6),
+new createPiece('pawn', 'black', 3, 6),
+new createPiece('pawn', 'black', 4, 6),
+new createPiece('pawn', 'black', 5, 6),
+new createPiece('pawn', 'black', 6, 6),
+new createPiece('pawn', 'black', 7, 6),
 
-const blackRook1 = new createPiece('rook', 'black', 0, 7);
-const blackRook2 = new createPiece('rook', 'black', 7, 7);
-const blackKnight1 = new createPiece('knight', 'black', 1, 7);
-const blackKnight2 = new createPiece('knight', 'black', 6, 7);
-const blackBishop1 = new createPiece('bishop', 'black', 2, 7);
-const blackBishop2 = new createPiece('bishop', 'black', 5, 7);
-const blackQueen = new createPiece('queen', 'black', 3, 7);
-const blackKing = new createPiece('king', 'black', 4, 7);
+new createPiece('rook', 'black', 0, 7),
+new createPiece('rook', 'black', 7, 7),
+new createPiece('knight', 'black', 1, 7),
+new createPiece('knight', 'black', 6, 7),
+new createPiece('bishop', 'black', 2, 7),
+new createPiece('bishop', 'black', 5, 7),
+new createPiece('queen', 'black', 3, 7),
+new createPiece('king', 'black', 4, 7),
 
 // White pieces
-const whitePawn1 = new createPiece('pawn', 'white', 0, 1);
-const whitePawn2 = new createPiece('pawn', 'white', 1, 1);
-const whitePawn3 = new createPiece('pawn', 'white', 2, 1);
-const whitePawn4 = new createPiece('pawn', 'white', 3, 1);
-const whitePawn5 = new createPiece('pawn', 'white', 4, 1);
-const whitePawn6 = new createPiece('pawn', 'white', 5, 1);
-const whitePawn7 = new createPiece('pawn', 'white', 6, 1);
-const whitePawn8 = new createPiece('pawn', 'white', 7, 1);
+new createPiece('pawn', 'white', 0, 1),
+new createPiece('pawn', 'white', 1, 1),
+new createPiece('pawn', 'white', 2, 1),
+new createPiece('pawn', 'white', 3, 1),
+new createPiece('pawn', 'white', 4, 1),
+new createPiece('pawn', 'white', 5, 1),
+new createPiece('pawn', 'white', 6, 1),
+new createPiece('pawn', 'white', 7, 1),
 
-const whiteRook1 = new createPiece('rook', 'white', 0, 0);
-const whiteRook2 = new createPiece('rook', 'white', 7, 0);
-const whiteKnight1 = new createPiece('knight', 'white', 1, 0);
-const whiteKnight2 = new createPiece('knight', 'white', 6, 0);
-const whiteBishop1 = new createPiece('bishop', 'white', 2, 0);
-const whiteBishop2 = new createPiece('bishop', 'white', 5, 0);
-const whiteQueen = new createPiece('queen', 'white', 3, 0);
-const whiteKing = new createPiece('king', 'white', 4, 0);
+new createPiece('rook', 'white', 0, 0),
+new createPiece('rook', 'white', 7, 0),
+new createPiece('knight', 'white', 1, 0),
+new createPiece('knight', 'white', 6, 0),
+new createPiece('bishop', 'white', 2, 0),
+new createPiece('bishop', 'white', 5, 0),
+new createPiece('queen', 'white', 3, 0),
+new createPiece('king', 'white', 4, 0),
+];
