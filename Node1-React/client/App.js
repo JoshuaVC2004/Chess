@@ -165,3 +165,50 @@ if (!room) {
     </div>
   );
 }
+
+// Piece objects added by Michael
+
+function createPiece(type, color, xCoord, yCoord) {
+  this.type = type;
+  this.color = color;
+  this.xCoord = xCoord;
+  this.yCoord = yCoord;
+}
+
+// Black pieces
+const blackPawn1 = new createPiece('pawn', 'black', 0, 6);
+const blackPawn2 = new createPiece('pawn', 'black', 1, 6);
+const blackPawn3 = new createPiece('pawn', 'black', 2, 6);
+const blackPawn4 = new createPiece('pawn', 'black', 3, 6);
+const blackPawn5 = new createPiece('pawn', 'black', 4, 6);
+const blackPawn6 = new createPiece('pawn', 'black', 5, 6);
+const blackPawn7 = new createPiece('pawn', 'black', 6, 6);
+const blackPawn8 = new createPiece('pawn', 'black', 7, 6);
+
+const blackRook1 = new createPiece('rook', 'black', 0, 7);
+const blackRook2 = new createPiece('rook', 'black', 7, 7);
+const blackKnight1 = new createPiece('knight', 'black', 1, 7);
+const blackKnight2 = new createPiece('knight', 'black', 6, 7);
+const blackBishop1 = new createPiece('bishop', 'black', 2, 7);
+const blackBishop2 = new createPiece('bishop', 'black', 5, 7);
+const blackQueen = new createPiece('queen', 'black', 3, 7);
+const blackKing = new createPiece('king', 'black', 4, 7);
+
+// White pieces
+const whitePawn1 = new createPiece('pawn', 'white', 0, 1);
+const whitePawn2 = new createPiece('pawn', 'white', 1, 1);
+const whitePawn3 = new createPiece('pawn', 'white', 2, 1);
+const whitePawn4 = new createPiece('pawn', 'white', 3, 1);
+const whitePawn5 = new createPiece('pawn', 'white', 4, 1);
+const whitePawn6 = new createPiece('pawn', 'white', 5, 1);
+const whitePawn7 = new createPiece('pawn', 'white', 6, 1);
+const whitePawn8 = new createPiece('pawn', 'white', 7, 1);
+
+const whiteRook1 = new createPiece('rook', 'white', 0, 0);
+const whiteRook2 = new createPiece('rook', 'white', 7, 0);
+const whiteKnight1 = new createPiece('knight', 'white', 1, 0);
+const whiteKnight2 = new createPiece('knight', 'white', 6, 0);
+const whiteBishop1 = new createPiece('bishop', 'white', 2, 0);
+const whiteBishop2 = new createPiece('bishop', 'white', 5, 0);
+const whiteQueen = new createPiece('queen', 'white', 3, 0);
+const whiteKing = new createPiece('king', 'white', 4, 0);
