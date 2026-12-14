@@ -186,7 +186,7 @@ new createPiece('pawn', 'black', 0, 6),
 new createPiece('pawn', 'black', 1, 6),
 new createPiece('pawn', 'black', 2, 6),
 new createPiece('pawn', 'black', 3, 6),
-new createPiece('pawn', 'black', 4, 6),
+new createPiece('pawn', 'black', 4, 4), // set back to 6
 new createPiece('pawn', 'black', 5, 6),
 new createPiece('pawn', 'black', 6, 6),
 new createPiece('pawn', 'black', 7, 6),
@@ -219,3 +219,51 @@ new createPiece('bishop', 'white', 5, 0),
 new createPiece('queen', 'white', 3, 0),
 new createPiece('king', 'white', 4, 0),
 ];
+
+// Prototype for function that checks validity of attempted moves
+
+function isValidMove(piece, toX, toY) {
+  const type = piece.type;
+  const color = piece.color;
+  const fromX = piece.xCoord;
+  const fromY = piece.yCoord;
+
+  if (type === 'pawn') {
+    if (color === 'white') {
+      if (fromX === toX && fromY === toY - 1) {
+        // edit entry in pieces array to change the pawn's coordinates to the new ones
+      }
+    }
+    if (color === 'black') {
+      if (fromX === toX && fromY === toY + 1) {
+        // edit entry in pieces array to change the pawn's coordinates to the new ones
+      }
+    }
+  }
+  if (type === 'rook') {
+    if (fromX === toX || fromY === toY) {
+      // edit entry in pieces array to change the rook's coordinates to the new ones
+    }
+  }
+  if (type === 'knight') {
+    if ((Math.abs(fromX - toX) === 2 && Math.abs(fromY - toY) === 1) ||
+        (Math.abs(fromX - toX) === 1 && Math.abs(fromY - toY) === 2)) {
+      // edit entry in pieces array to change the knight's coordinates to the new ones
+    }
+  }
+  if (type === 'bishop') {
+    if (Math.abs(fromX - toX) === Math.abs(fromY - toY)) {
+      // edit entry in pieces array to change the bishop's coordinates to the new ones
+    }
+  }
+  if (type === 'queen') {
+    if (fromX === toX || fromY === toY || Math.abs(fromX - toX) === Math.abs(fromY - toY)) {
+      // edit entry in pieces array to change the queen's coordinates to the new ones
+    }
+  }
+  if (type === 'king') {
+    if (Math.abs(fromX - toX) <= 1 && Math.abs(fromY - toY) <= 1) {
+      // edit entry in pieces array to change the king's coordinates to the new ones
+    }
+  }
+}
