@@ -1,6 +1,10 @@
 // Chess board - built from the React tic-tac-toe tutorial structure
 // https://react.dev/learn/tutorial-tic-tac-toe
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import useMultiplayer from './useMultiplayer';
+import chess from '../chess';
+
+const { createStartingBoard, isValidMove } = chess;
 
 /*
   The board is stored as a flat array of 64 squares (just like the 9-square array in tic-tac-toe).
@@ -17,7 +21,9 @@ import { useState } from 'react';
 */
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']; // columns, left to right
 const BOARD_SIZE = 8;
-
+// Lookup table: piece type -> image file in public/images.
+// Square uses this to pick which picture to draw. Black and white pieces share the same
+// image; the CSS class "piece black" is what darkens the black ones.
 const  PIECE_IMAGES = {
 pawn: '/images/chessPawn.png',
 rook: '/images/chessRook.png',
@@ -26,25 +32,6 @@ bishop:'/images/chessBishop.png',
 queen:'/images/chessQueen.png',
 king: '/images/chessKing.png',
 };
-
-function createStartingBoard() {
-  // start with 64 empty squares
-  const board = Array(BOARD_SIZE * BOARD_SIZE).fill(null);
-
-  // the order of pieces on the back row, left to right
-  const backRank = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
-
-  // go through the 8 columns, one at a time
-  for (let col = 0; col < BOARD_SIZE; col++) {
-    board[col] = { type: backRank[col], color: 'black' };   // black back row
-   board[8 + col] = { type: 'pawn', color: 'black' };          // black pawns
-board[48 + col] = { type: 'pawn', color: 'white' };           // white pawns
-board[56 + col] = { type: backRank[col], color: 'white' };    // white back row
-  }
-
-  return board;
-}
-
 
 // Convert an index (0-63) into the chess name of the square, e.g. 0 -> "a8", 28 -> "e5", 63 -> "h1"
 function squareName(i) {
@@ -118,25 +105,121 @@ function Board({ squares, selected, onSquareClick }) {
 
 // The "export default" tells index.js file to use the Game component as the top-level component
 export default function Game() {
-    
-    
-  // 64 empty squares.
-  const [squares] = useState(createStartingBoard());
+  // Reads the username that the login form added to the address bar.
+  // window.location.search is the part of the URL starting at the "?", e.g. "?username=Josh"
+  const params = new URLSearchParams(window.location.search);
+  // .get('username') returns "Josh".
+  const username = params.get('username') || 'Guest'; // fall back to "Guest" if opened without logging in
+  const room = params.get('room');   // null if there is no room code (offline mode)
+   // ---------- 2. Multiplayer connection ----------
+  // The hook opens the WebSocket, joins the room, and gives us back:
+  //   color       - 'white' or 'black' (assigned by the server)
+  //   players     - the two usernames, once both players are in
+  //   connection  - 'connecting' | 'waiting' | 'playing' | 'error' | 'closed'
+  //   error       - an error message from the server (e.g. "That room is full")
+  //   serverState - the latest game state the server sent us (the opponent's move)
+  //   sendMessage - function that sends a message to the server
+  const { color, players, connection, error, serverState, sendMessage } = useMultiplayer(room, username);
+  const [squares, setSquares] = useState(createStartingBoard);
+  const [whiteTurn, setWhiteTurn] = useState(true);
+  const turn = whiteTurn ? 'white' : 'black';
   // Which square (0-63) is currently selected, or null if none.
   const [selected, setSelected] = useState(null);
+  const [moveStatus, setMoveStatus] = useState('');
+// Runs every time serverState changes, i.e. when the server sends a new game state.
+  // Copy it into our own state so our board matches the opponent's, and clear any selection.
+  useEffect(() => {
+    if (serverState) {
+      setSquares(serverState.squares);
+      setWhiteTurn(serverState.whiteTurn);
+      setSelected(null);
+      setMoveStatus('');
+    }
+  }, [serverState]);
 
-  // Clicking the selected square again un-selects it.
   function handleSquareClick(i) {
-    setSelected(selected === i ? null : i);
+    if (room && !color) {
+      setMoveStatus('Wait until you are connected to the room.');
+      return;
+    }
+
+    if (selected === null) {
+      const piece = squares[i];
+      if (!piece) {
+        setMoveStatus('Select a piece to move.');
+      } else if (piece.color !== turn) {
+        setMoveStatus('It is ' + turn + '\'s turn.');
+      } else if (room && color !== turn) {
+        setMoveStatus('You can only move your assigned color.');
+      } else {
+        setSelected(i);
+        setMoveStatus('');
+      }
+      return;
+    }
+
+    if (selected === i) {
+      setSelected(null);
+      setMoveStatus('');
+      return;
+    }
+// clicked another of our own pieces, so switch the selection to that piece.
+    const clickedPiece = squares[i];
+    if (clickedPiece && clickedPiece.color === turn && (!room || clickedPiece.color === color)) {
+      setSelected(i);
+      setMoveStatus('');
+      return;
+    }
+
+    if (!isValidMove(squares, selected, i)) {
+      setMoveStatus('That is not a valid move.');
+      return;
+    }
+
+    const nextSquares = squares.slice();
+    nextSquares[i] = nextSquares[selected];
+    nextSquares[selected] = null;
+    const nextWhiteTurn = !whiteTurn;
+// In a multiplayer room, send the new board and turn to the server so the opponent's screen updates.
+    // sendMessage reports failure (for example, a dropped connection); if so we stop, so our board
+    // never gets ahead of the opponent's.
+    if (room && !sendMessage({
+      type: 'update',
+      room,
+      state: { squares: nextSquares, whiteTurn: nextWhiteTurn },
+    })) {
+      setMoveStatus('Unable to send the update. Check your connection.');
+      return;
+    }
+
+    setSquares(nextSquares);
+    setWhiteTurn(nextWhiteTurn);
+    setSelected(null);
+    setMoveStatus('');
   }
 
-  const status = selected === null
-    ? 'Click a square'
-    : 'Selected square: ' + squareName(selected);
-
+  const status = moveStatus || (selected === null
+    ? turn.charAt(0).toUpperCase() + turn.slice(1) + ' to move'
+    : 'Selected square: ' + squareName(selected));
+let multiplayerStatus;
+if (!room) {
+  multiplayerStatus = 'No room code, so you are playing offline';
+} else if (connection === 'connecting') {
+  multiplayerStatus = 'Connecting...';
+} else if (connection === 'waiting') {
+  multiplayerStatus = 'You are ' + color + '. Waiting for an opponent...';
+} else if (connection === 'playing') {
+  multiplayerStatus = 'You are ' + color + '. ' + players.white + ' (white) vs ' + players.black + ' (black)';
+} else if (connection === 'error') {
+  multiplayerStatus = 'Error: ' + error;
+} else {
+  multiplayerStatus = 'Disconnected from the server';
+}
   return (
     <div className="game">
       <div className="game-board">
+          <div className="player">Playing as: {username}</div>
+          <div className="multiplayer-status">{multiplayerStatus}</div>
         <div className="status">{status}</div>
         <Board squares={squares} selected={selected} onSquareClick={handleSquareClick} />
       </div>
