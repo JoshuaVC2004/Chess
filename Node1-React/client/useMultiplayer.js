@@ -8,6 +8,8 @@ export default function useMultiplayer(room, username) {
   const [error, setError] = useState(null);
   const socketRef = useRef(null); // holds the socket so other code (like sending moves) can reach it later
 
+  const [serverState, setServerState] = useState(null); // holds the server state for syncing game data between users, as my current version just allows singleplayer
+
   useEffect(() => {
     if (!room) return; // no room code in the URL, so there's nothing to connect to
 
@@ -32,9 +34,17 @@ export default function useMultiplayer(room, username) {
       if (message.type === 'joined') {
         setColor(message.color);
         setConnection('waiting');
+        if (message.state) { // should reload the game state if the player loses connection or refreshes the page
+          setServerState(message.state);
+        }
       } else if (message.type === 'start') {
         setPlayers({ white: message.white, black: message.black });
         setConnection('playing');
+        if (message.state) { // should reload the game state if the player loses connection or refreshes the page
+          setServerState(message.state);
+        }
+      } else if (message.type === 'update') {
+        setServerState(message.state);
       } else if (message.type === 'error') {
         setError(message.message);
         setConnection('error');
@@ -62,5 +72,5 @@ export default function useMultiplayer(room, username) {
     }
   }
 
-  return { color, players, connection, error, sendMessage };
+  return { color, players, connection, error, sendMessage, serverState }; // added serverState so that states can be sent and received by each player
 }

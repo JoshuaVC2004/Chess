@@ -1,6 +1,6 @@
 // Chess board - built from the React tic-tac-toe tutorial structure
 // https://react.dev/learn/tutorial-tic-tac-toe
-import { useState } from 'react';
+import { useState, useEffect } from 'react'; //added useEffect due to a huge error
 import useMultiplayer from './useMultiplayer';
 
 /*
@@ -129,7 +129,7 @@ export default function Game() {
   // .get('username') returns "Josh".
   const username = params.get('username') || 'Guest';
   const room = params.get('room');
-const { color, players, connection, error } = useMultiplayer(room, username);
+  const { color, players, connection, error, sendMessage, serverState } = useMultiplayer(room, username);
     
   // 64 empty squares. (Michael added setSquares)
   const [squares, setSquares] = useState(createStartingBoard());
@@ -138,12 +138,23 @@ const { color, players, connection, error } = useMultiplayer(room, username);
   // Whose turn it is
   const [whiteTurn, setWhiteTurn] = useState(true); //true if it's white's turn
 
+  // entirely added by Michael, should carry over server state from multiplayer into here so that both players see board updates
+  useEffect(() => { // had to look up useEffect, did the rest myself except for the serverState at the end which was autofilled but seems to work -Michael
+    if (serverState) {
+      setSquares(serverState.squares);
+      setWhiteTurn(serverState.whiteTurn);
+    }
+  }, [serverState]);
+
   // Clicking the selected square again un-selects it.
   function handleSquareClick(i) {
     //setSelected(selected === i ? null : i);
     // if no square is selected, select the clicked square if it has a piece of the right color
     if (selected === null) {
       const whoseTurn = whiteTurn ? 'white' : 'black'; // I got the idea to use this ? 'white' : 'black' from AI, but the rest was fairly easy to write myself -Michael
+      if (room && color !== whoseTurn) {
+        return; // had to add this in later to make sure the same player couldn't move for black and white, even though forcing the teams to take turns did work
+      }
       if (squares[i] && squares[i].color === whoseTurn) {
         setSelected(i);
       }
@@ -166,13 +177,19 @@ const { color, players, connection, error } = useMultiplayer(room, username);
 
     if (checkIfValid(pieceToMove, newX, newY)) {
       const newSquares = squares.slice();
-      pieceToMove.xCoord = newX;
-      pieceToMove.yCoord = newY;
-      newSquares[i] = pieceToMove;
+      //pieceToMove.xCoord = newX;
+      //pieceToMove.yCoord = newY;
+      newSquares[i] = { ...pieceToMove, xCoord: newX, yCoord: newY }; // had to add the ...pieceToMove to make sure the piece type and color were preserved when moving pieces
+      //newSquares[i] = pieceToMove;
       newSquares[selected] = null;
       setSquares(newSquares);
       setSelected(null);
       setWhiteTurn(!whiteTurn);
+
+      // send the updated board state to the server so that the other player can see it
+      if (room) {
+        sendMessage({ type: 'update', room, state: { squares: newSquares, whiteTurn: !whiteTurn } });
+      }
     }
   }
 

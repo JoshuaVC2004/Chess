@@ -28,9 +28,14 @@ function handleJoin(socket, message) {
 
   // The first person to use a room code creates the room.
   if (!rooms.has(roomCode)) {
-    rooms.set(roomCode, { players: [] });
+    rooms.set(roomCode, { players: [], state: null, deletionTimer: null }); //added state and deletionTimer -Michael
   }
   const room = rooms.get(roomCode);
+
+  if (room.deletionTimer) {
+    clearTimeout(room.deletionTimer);
+    room.deletionTimer = null;
+  }
 
   if (room.players.length >= 2) {
     send(socket, { type: 'error', message: 'That room is full' });
@@ -44,7 +49,7 @@ function handleJoin(socket, message) {
   room.players.push({ socket, username, color });
   socket.roomCode = roomCode; // remember which room this connection belongs to
 
-  send(socket, { type: 'joined', room: roomCode, color });
+  send(socket, { type: 'joined', room: roomCode, color, state: room.state }); // added state so that the player can receive the current board state when joining a game
 
   // Two players are here, so tell both that the game can begin.
   if (room.players.length === 2) {
@@ -54,6 +59,17 @@ function handleJoin(socket, message) {
       send(p.socket, { type: 'start', white: white.username, black: black.username })
     );
   }
+}
+
+function handleUpdate(socket, message) {
+  const roomCode = socket.roomCode;
+  const room = rooms.get(roomCode);
+  if (!room) return;
+
+  room.state = message.state; // update the room state with the new board state
+  room.players.forEach((p) => {
+    send(p.socket, { type: 'update', state: room.state }); // send the updated board state to both players
+  });
 }
 
 function setupWebSocket(server) {
@@ -73,6 +89,9 @@ function setupWebSocket(server) {
       if (message.type === 'join') {
         handleJoin(socket, message);
       }
+      else if (message.type === 'update') { // added this to handle board state updates from the client
+        handleUpdate(socket, message);
+      }
     });
 
     socket.on('close', () => {
@@ -83,7 +102,13 @@ function setupWebSocket(server) {
       if (!room) return;
       room.players = room.players.filter((p) => p.socket !== socket);
       if (room.players.length === 0) {
-        rooms.delete(socket.roomCode);
+        //rooms.delete(socket.roomCode);
+        // Instead of deleting the room immediately, set a timer to delete it after 30 seconds
+        room.deletionTimer = setTimeout(() => {
+          if (room.players.length === 0) {
+          rooms.delete(socket.roomCode);
+          }
+        }, 30000);
       }
     });
   });
