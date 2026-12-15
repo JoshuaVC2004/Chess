@@ -1,7 +1,10 @@
 // Chess board - built from the React tic-tac-toe tutorial structure
 // https://react.dev/learn/tutorial-tic-tac-toe
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useMultiplayer from './useMultiplayer';
+import chess from '../chess';
+
+const { createStartingBoard, isValidMove } = chess;
 
 /*
   The board is stored as a flat array of 64 squares (just like the 9-square array in tic-tac-toe).
@@ -27,25 +30,6 @@ bishop:'/images/chessBishop.png',
 queen:'/images/chessQueen.png',
 king: '/images/chessKing.png',
 };
-
-function createStartingBoard() {
-  // start with 64 empty squares
-  const board = Array(BOARD_SIZE * BOARD_SIZE).fill(null);
-
-  // the order of pieces on the back row, left to right
-  const backRank = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
-
-  // go through the 8 columns, one at a time
-  for (let col = 0; col < BOARD_SIZE; col++) {
-    board[col] = { type: backRank[col], color: 'black' };   // black back row
-   board[8 + col] = { type: 'pawn', color: 'black' };          // black pawns
-board[48 + col] = { type: 'pawn', color: 'white' };           // white pawns
-board[56 + col] = { type: backRank[col], color: 'white' };    // white back row
-  }
-
-  return board;
-}
-
 
 // Convert an index (0-63) into the chess name of the square, e.g. 0 -> "a8", 28 -> "e5", 63 -> "h1"
 function squareName(i) {
@@ -125,21 +109,85 @@ export default function Game() {
   // .get('username') returns "Josh".
   const username = params.get('username') || 'Guest';
   const room = params.get('room');
-const { color, players, connection, error } = useMultiplayer(room, username);
-    
-  // 64 empty squares.
-  const [squares] = useState(createStartingBoard());
+  const { color, players, connection, error, serverState, sendMessage } = useMultiplayer(room, username);
+  const [squares, setSquares] = useState(createStartingBoard);
+  const [whiteTurn, setWhiteTurn] = useState(true);
+  const turn = whiteTurn ? 'white' : 'black';
   // Which square (0-63) is currently selected, or null if none.
   const [selected, setSelected] = useState(null);
+  const [moveStatus, setMoveStatus] = useState('');
 
-  // Clicking the selected square again un-selects it.
+  useEffect(() => {
+    if (serverState) {
+      setSquares(serverState.squares);
+      setWhiteTurn(serverState.whiteTurn);
+      setSelected(null);
+      setMoveStatus('');
+    }
+  }, [serverState]);
+
   function handleSquareClick(i) {
-    setSelected(selected === i ? null : i);
+    if (room && !color) {
+      setMoveStatus('Wait until you are connected to the room.');
+      return;
+    }
+
+    if (selected === null) {
+      const piece = squares[i];
+      if (!piece) {
+        setMoveStatus('Select a piece to move.');
+      } else if (piece.color !== turn) {
+        setMoveStatus('It is ' + turn + '\'s turn.');
+      } else if (room && color !== turn) {
+        setMoveStatus('You can only move your assigned color.');
+      } else {
+        setSelected(i);
+        setMoveStatus('');
+      }
+      return;
+    }
+
+    if (selected === i) {
+      setSelected(null);
+      setMoveStatus('');
+      return;
+    }
+
+    const clickedPiece = squares[i];
+    if (clickedPiece && clickedPiece.color === turn && (!room || clickedPiece.color === color)) {
+      setSelected(i);
+      setMoveStatus('');
+      return;
+    }
+
+    if (!isValidMove(squares, selected, i)) {
+      setMoveStatus('That is not a valid move.');
+      return;
+    }
+
+    const nextSquares = squares.slice();
+    nextSquares[i] = nextSquares[selected];
+    nextSquares[selected] = null;
+    const nextWhiteTurn = !whiteTurn;
+
+    if (room && !sendMessage({
+      type: 'update',
+      room,
+      state: { squares: nextSquares, whiteTurn: nextWhiteTurn },
+    })) {
+      setMoveStatus('Unable to send the update. Check your connection.');
+      return;
+    }
+
+    setSquares(nextSquares);
+    setWhiteTurn(nextWhiteTurn);
+    setSelected(null);
+    setMoveStatus('');
   }
 
-  const status = selected === null
-    ? 'Click a square'
-    : 'Selected square: ' + squareName(selected);
+  const status = moveStatus || (selected === null
+    ? turn.charAt(0).toUpperCase() + turn.slice(1) + ' to move'
+    : 'Selected square: ' + squareName(selected));
 let multiplayerStatus;
 if (!room) {
   multiplayerStatus = 'No room code, so you are playing offline';

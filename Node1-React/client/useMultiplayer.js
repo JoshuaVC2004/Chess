@@ -6,6 +6,7 @@ export default function useMultiplayer(room, username) {
   const [players, setPlayers] = useState(null);   // { white: 'Josh', black: 'Sam' } once the game starts
   const [connection, setConnection] = useState('connecting'); // connecting | waiting | playing | closed | error
   const [error, setError] = useState(null);
+  const [serverState, setServerState] = useState(null);
   const socketRef = useRef(null); // holds the socket so other code (like sending moves) can reach it later
 
   useEffect(() => {
@@ -32,9 +33,17 @@ export default function useMultiplayer(room, username) {
       if (message.type === 'joined') {
         setColor(message.color);
         setConnection('waiting');
+        if (message.state) {
+          setServerState(message.state);
+        }
       } else if (message.type === 'start') {
         setPlayers({ white: message.white, black: message.black });
         setConnection('playing');
+        if (message.state) {
+          setServerState(message.state);
+        }
+      } else if (message.type === 'update') {
+        setServerState(message.state);
       } else if (message.type === 'error') {
         setError(message.message);
         setConnection('error');
@@ -59,8 +68,10 @@ export default function useMultiplayer(room, username) {
     const socket = socketRef.current;
     if (socket && socket.readyState === WebSocket.OPEN) {
       socket.send(JSON.stringify(message));
+      return true;
     }
+    return false;
   }
 
-  return { color, players, connection, error, sendMessage };
+  return { color, players, connection, error, serverState, sendMessage };
 }
