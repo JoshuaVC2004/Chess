@@ -46,6 +46,7 @@ board[56 + col] = { type: backRank[col], color: 'white' };    // white back row
   for (const piece of pieces) { // I think something like this will work better for automating the moving of pieces
     board[piece.yCoord * BOARD_SIZE + piece.xCoord] = piece;
   }
+  console.log(board);
   return board;
 }
 
@@ -182,47 +183,47 @@ const pieces = [
 // originally these all were set up as "const colorPiece = new createPiece()" but I realized
 // we can just create and delete copies of the pieces rather than keeping track of them all
 // Black pieces
-new createPiece('pawn', 'black', 0, 6),
-new createPiece('pawn', 'black', 1, 6),
-new createPiece('pawn', 'black', 2, 6),
-new createPiece('pawn', 'black', 3, 6),
-new createPiece('pawn', 'black', 4, 4), // set back to 6
-new createPiece('pawn', 'black', 5, 6),
-new createPiece('pawn', 'black', 6, 6),
-new createPiece('pawn', 'black', 7, 6),
+new createPiece('pawn', 'black', 0, 1),
+new createPiece('pawn', 'black', 1, 1),
+new createPiece('pawn', 'black', 2, 1),
+new createPiece('pawn', 'black', 3, 1),
+new createPiece('pawn', 'black', 4, 3), // set back to 6
+new createPiece('pawn', 'black', 5, 1),
+new createPiece('pawn', 'black', 6, 1),
+new createPiece('pawn', 'black', 7, 1),
 
-new createPiece('rook', 'black', 0, 7),
-new createPiece('rook', 'black', 7, 7),
-new createPiece('knight', 'black', 1, 7),
-new createPiece('knight', 'black', 6, 7),
-new createPiece('bishop', 'black', 2, 7),
-new createPiece('bishop', 'black', 5, 7),
-new createPiece('queen', 'black', 3, 7),
-new createPiece('king', 'black', 4, 7),
+new createPiece('rook', 'black', 0, 0),
+new createPiece('rook', 'black', 7, 0),
+new createPiece('knight', 'black', 1, 0),
+new createPiece('knight', 'black', 6, 0),
+new createPiece('bishop', 'black', 2, 0),
+new createPiece('bishop', 'black', 5, 0),
+new createPiece('queen', 'black', 3, 0),
+new createPiece('king', 'black', 4, 0),
 
 // White pieces
-new createPiece('pawn', 'white', 0, 1),
-new createPiece('pawn', 'white', 1, 1),
-new createPiece('pawn', 'white', 2, 1),
-new createPiece('pawn', 'white', 3, 1),
-new createPiece('pawn', 'white', 4, 1),
-new createPiece('pawn', 'white', 5, 1),
-new createPiece('pawn', 'white', 6, 1),
-new createPiece('pawn', 'white', 7, 1),
+new createPiece('pawn', 'white', 0, 6),
+new createPiece('pawn', 'white', 1, 6),
+new createPiece('pawn', 'white', 2, 6),
+new createPiece('pawn', 'white', 3, 6),
+new createPiece('pawn', 'white', 4, 6),
+new createPiece('pawn', 'white', 5, 6),
+new createPiece('pawn', 'white', 6, 6),
+new createPiece('pawn', 'white', 7, 6),
 
-new createPiece('rook', 'white', 0, 0),
-new createPiece('rook', 'white', 7, 0),
-new createPiece('knight', 'white', 1, 0),
-new createPiece('knight', 'white', 6, 0),
-new createPiece('bishop', 'white', 2, 0),
-new createPiece('bishop', 'white', 5, 0),
-new createPiece('queen', 'white', 3, 0),
-new createPiece('king', 'white', 4, 0),
+new createPiece('rook', 'white', 0, 7),
+new createPiece('rook', 'white', 7, 7),
+new createPiece('knight', 'white', 1, 7),
+new createPiece('knight', 'white', 6, 7),
+new createPiece('bishop', 'white', 2, 7),
+new createPiece('bishop', 'white', 5, 7),
+new createPiece('queen', 'white', 3, 7),
+new createPiece('king', 'white', 4, 7),
 ];
 
 // Prototype for function that checks validity of attempted moves
 
-function isValidMove(piece, toX, toY) {
+function playIfValidMove(piece, toX, toY) {
   const type = piece.type;
   const color = piece.color;
   const fromX = piece.xCoord;
@@ -230,40 +231,52 @@ function isValidMove(piece, toX, toY) {
 
   if (type === 'pawn') {
     if (color === 'white') {
-      if (fromX === toX && fromY === toY - 1) {
+      if (fromX === toX && fromY === toY + 1) {
         // edit entry in pieces array to change the pawn's coordinates to the new ones
+        piece.yCoord = toY;
       }
     }
     if (color === 'black') {
-      if (fromX === toX && fromY === toY + 1) {
+      if (fromX === toX && fromY === toY - 1) {
         // edit entry in pieces array to change the pawn's coordinates to the new ones
+        piece.yCoord = toY;
       }
     }
   }
   if (type === 'rook') {
     if (fromX === toX || fromY === toY) {
       // edit entry in pieces array to change the rook's coordinates to the new ones
+      piece.xCoord = toX;
+      piece.yCoord = toY;
     }
   }
   if (type === 'knight') {
     if ((Math.abs(fromX - toX) === 2 && Math.abs(fromY - toY) === 1) ||
         (Math.abs(fromX - toX) === 1 && Math.abs(fromY - toY) === 2)) {
       // edit entry in pieces array to change the knight's coordinates to the new ones
+      piece.xCoord = toX;
+      piece.yCoord = toY;
     }
   }
   if (type === 'bishop') {
     if (Math.abs(fromX - toX) === Math.abs(fromY - toY)) {
       // edit entry in pieces array to change the bishop's coordinates to the new ones
+      piece.xCoord = toX;
+      piece.yCoord = toY;
     }
   }
   if (type === 'queen') {
     if (fromX === toX || fromY === toY || Math.abs(fromX - toX) === Math.abs(fromY - toY)) {
       // edit entry in pieces array to change the queen's coordinates to the new ones
+      piece.xCoord = toX;
+      piece.yCoord = toY;
     }
   }
   if (type === 'king') {
     if (Math.abs(fromX - toX) <= 1 && Math.abs(fromY - toY) <= 1) {
       // edit entry in pieces array to change the king's coordinates to the new ones
+      piece.xCoord = toX;
+      piece.yCoord = toY;
     }
   }
 }

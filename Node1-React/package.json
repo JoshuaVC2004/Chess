@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node ./bin/www",
     "build": "webpack",
+    "watch": "webpack --watch",
     "dev": "webpack && node ./bin/www"
   },
   "dependencies": {
@@ -14,5 +15,8 @@
     "morgan": "^1.12.1",
     "multer": "^2.4.0",
     "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "webpack-cli": "^7.3.3"
   }
 }
