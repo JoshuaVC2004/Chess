@@ -175,7 +175,7 @@ export default function Game() {
     const newX = i % BOARD_SIZE;
     const newY = Math.floor(i / BOARD_SIZE);
 
-    if (checkIfValid(pieceToMove, newX, newY)) {
+    if (checkIfValid(pieceToMove, newX, newY, squares)) {
       const newSquares = squares.slice();
       //pieceToMove.xCoord = newX;
       //pieceToMove.yCoord = newY;
@@ -275,7 +275,7 @@ new createPiece('king', 'white', 4, 7),
 
 // Prototype for function that checks validity of attempted moves
 
-function checkIfValid(piece, toX, toY) { //originally was going to check validity AND cast moves, changed to just check validity for simplicity -Michael
+function checkIfValid(piece, toX, toY, squares) { //originally was going to check validity AND cast moves, changed to just check validity for simplicity -Michael
   let moveIsValid = false;
   
   const type = piece.type;
@@ -283,16 +283,36 @@ function checkIfValid(piece, toX, toY) { //originally was going to check validit
   const fromX = piece.xCoord;
   const fromY = piece.yCoord;
 
+  const target = squares[toY * BOARD_SIZE + toX];
+
   if (type === 'pawn') {
     if (color === 'white') {
-      moveIsValid = (fromX === toX && fromY === toY + 1);
+      if (fromX === toX && fromY === toY + 1) { // pawn standard move
+        moveIsValid = target === null;
+      }
+      if (fromX === toX && fromY === toY + 2 && fromY === 6) { // pawn 2 space move
+        moveIsValid = (target === null) && checkPathIsClear(fromX, fromY, toX, toY, squares);
+      }
+      //moveIsValid = (fromX === toX && fromY === toY + 1) && target === null;
+      if ((fromX === toX + 1 || fromX === toX - 1) && (fromY === toY + 1)) { // pawn capture
+        moveIsValid = target !== null;
+      }
     }
     if (color === 'black') {
-      moveIsValid = (fromX === toX && fromY === toY - 1);
+      if (fromX === toX && fromY === toY - 1) { // pawn standard move
+        moveIsValid = target === null;
+      }
+      if (fromX === toX && fromY === toY - 2 && fromY === 1) { // pawn 2 space move
+        moveIsValid = (target === null) && checkPathIsClear(fromX, fromY, toX, toY, squares);
+      }
+      //moveIsValid = (fromX === toX && fromY === toY - 1) && target === null;
+      if ((fromX === toX + 1 || fromX === toX - 1) && (fromY === toY - 1)) { // pawn capture
+        moveIsValid = target !== null;
+      }
     }
   }
   if (type === 'rook') {
-    moveIsValid = (fromX === toX || fromY === toY);
+    moveIsValid = (fromX === toX || fromY === toY) && checkPathIsClear(fromX, fromY, toX, toY, squares);
   }
   if (type === 'knight') {
     moveIsValid = ((Math.abs(fromX - toX) === 2 && Math.abs(fromY - toY) === 1) ||
@@ -300,13 +320,31 @@ function checkIfValid(piece, toX, toY) { //originally was going to check validit
   }
   
   if (type === 'bishop') {
-    moveIsValid = (Math.abs(fromX - toX) === Math.abs(fromY - toY));
+    moveIsValid = (Math.abs(fromX - toX) === Math.abs(fromY - toY)) && checkPathIsClear(fromX, fromY, toX, toY, squares);
   }
   if (type === 'queen') {
-    moveIsValid = (fromX === toX || fromY === toY || Math.abs(fromX - toX) === Math.abs(fromY - toY));
+    moveIsValid = (fromX === toX || fromY === toY || Math.abs(fromX - toX) === Math.abs(fromY - toY))  && checkPathIsClear(fromX, fromY, toX, toY, squares);
   }
   if (type === 'king') {
     moveIsValid = (Math.abs(fromX - toX) <= 1 && Math.abs(fromY - toY) <= 1);
   }
   return moveIsValid;
+}
+
+function checkPathIsClear(curX, curY, targetX, targetY, squares) {
+  // Implementation for checking if the path between two squares is clear
+  let xDir = Math.sign(targetX - curX); // was going to use an if/else chain to assign the directions to -1/0/1 but this autofilled and is better
+  let yDir = Math.sign(targetY - curY);
+  
+  let x = curX + xDir;
+  let y = curY + yDir;
+
+  while (x !== targetX || y !== targetY) {
+    if (squares[y * BOARD_SIZE + x] !== null) {
+      return false; // path is blocked
+    }
+    x += xDir;
+    y += yDir;
+  }
+  return true; // path verified clear
 }
