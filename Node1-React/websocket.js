@@ -1,3 +1,8 @@
+// Every player's browser keeps a WebSocket connection open to this file.
+//   1. Puts two players in the same room and gives them colors (white and black)
+//   2. Loads a room's saved game from the database the first time that room is used
+//   3. Checks each game update, saves it, and sends it to both players
+//   4. Cleans up when a player disconnects
 const { WebSocketServer } = require('ws');
 const { getDefaultGameStore } = require('./database');
 
@@ -110,7 +115,7 @@ function handleUpdate(socket, message, rooms, gameStore) {
     send(socket, { type: 'error', message: 'Invalid game state update.' });
     return;
   }
-
+  // Saves the new state to the database, so the game survives a server restart.
   try {
     gameStore.save(socket.roomCode, message.state);
   } catch (error) {
@@ -159,6 +164,9 @@ function setupWebSocket(server, gameStore = getDefaultGameStore()) {
       if (!room) return;
       room.players = room.players.filter((p) => p.socket !== socket);
       if (room.players.length === 0) {
+        // The room is empty. Wait 30 seconds before deleting it,
+        // so a player who just refreshed the page can come back to the same room.
+        // The checks inside make sure nobody rejoined, and that the room wasn't replaced, in the meantime.
         room.deletionTimer = setTimeout(() => {
           if (room.players.length === 0 && rooms.get(roomCode) === room) {
             rooms.delete(roomCode);

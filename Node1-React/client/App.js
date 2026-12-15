@@ -21,7 +21,9 @@ const { createStartingBoard, isValidMove } = chess;
 */
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']; // columns, left to right
 const BOARD_SIZE = 8;
-
+// Lookup table: piece type -> image file in public/images.
+// Square uses this to pick which picture to draw. Black and white pieces share the same
+// image; the CSS class "piece black" is what darkens the black ones.
 const  PIECE_IMAGES = {
 pawn: '/images/chessPawn.png',
 rook: '/images/chessRook.png',
@@ -107,8 +109,16 @@ export default function Game() {
   // window.location.search is the part of the URL starting at the "?", e.g. "?username=Josh"
   const params = new URLSearchParams(window.location.search);
   // .get('username') returns "Josh".
-  const username = params.get('username') || 'Guest';
-  const room = params.get('room');
+  const username = params.get('username') || 'Guest'; // fall back to "Guest" if opened without logging in
+  const room = params.get('room');   // null if there is no room code (offline mode)
+   // ---------- 2. Multiplayer connection ----------
+  // The hook opens the WebSocket, joins the room, and gives us back:
+  //   color       - 'white' or 'black' (assigned by the server)
+  //   players     - the two usernames, once both players are in
+  //   connection  - 'connecting' | 'waiting' | 'playing' | 'error' | 'closed'
+  //   error       - an error message from the server (e.g. "That room is full")
+  //   serverState - the latest game state the server sent us (the opponent's move)
+  //   sendMessage - function that sends a message to the server
   const { color, players, connection, error, serverState, sendMessage } = useMultiplayer(room, username);
   const [squares, setSquares] = useState(createStartingBoard);
   const [whiteTurn, setWhiteTurn] = useState(true);
@@ -116,7 +126,8 @@ export default function Game() {
   // Which square (0-63) is currently selected, or null if none.
   const [selected, setSelected] = useState(null);
   const [moveStatus, setMoveStatus] = useState('');
-
+// Runs every time serverState changes, i.e. when the server sends a new game state.
+  // Copy it into our own state so our board matches the opponent's, and clear any selection.
   useEffect(() => {
     if (serverState) {
       setSquares(serverState.squares);
@@ -152,7 +163,7 @@ export default function Game() {
       setMoveStatus('');
       return;
     }
-
+// clicked another of our own pieces, so switch the selection to that piece.
     const clickedPiece = squares[i];
     if (clickedPiece && clickedPiece.color === turn && (!room || clickedPiece.color === color)) {
       setSelected(i);
@@ -169,7 +180,9 @@ export default function Game() {
     nextSquares[i] = nextSquares[selected];
     nextSquares[selected] = null;
     const nextWhiteTurn = !whiteTurn;
-
+// In a multiplayer room, send the new board and turn to the server so the opponent's screen updates.
+    // sendMessage reports failure (for example, a dropped connection); if so we stop, so our board
+    // never gets ahead of the opponent's.
     if (room && !sendMessage({
       type: 'update',
       room,
