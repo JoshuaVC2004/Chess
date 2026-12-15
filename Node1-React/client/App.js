@@ -164,8 +164,15 @@ const { color, players, connection, error } = useMultiplayer(room, username);
     const newX = i % BOARD_SIZE;
     const newY = Math.floor(i / BOARD_SIZE);
 
-    if (isValidMove(pieceToMove, newX, newY)) {
-      
+    if (checkIfValid(pieceToMove, newX, newY)) {
+      const newSquares = squares.slice();
+      pieceToMove.xCoord = newX;
+      pieceToMove.yCoord = newY;
+      newSquares[i] = pieceToMove;
+      newSquares[selected] = null;
+      setSquares(newSquares);
+      setSelected(null);
+      setWhiteTurn(!whiteTurn);
     }
   }
 
@@ -215,7 +222,7 @@ new createPiece('pawn', 'black', 0, 1),
 new createPiece('pawn', 'black', 1, 1),
 new createPiece('pawn', 'black', 2, 1),
 new createPiece('pawn', 'black', 3, 1),
-new createPiece('pawn', 'black', 4, 3), // set back to 6
+new createPiece('pawn', 'black', 4, 1), // set back to 6
 new createPiece('pawn', 'black', 5, 1),
 new createPiece('pawn', 'black', 6, 1),
 new createPiece('pawn', 'black', 7, 1),
@@ -251,7 +258,7 @@ new createPiece('king', 'white', 4, 7),
 
 // Prototype for function that checks validity of attempted moves
 
-function isValidMove(piece, toX, toY) { //originally was going to check validity AND cast moves, changed to just check validity for simplicity -Michael
+function checkIfValid(piece, toX, toY) { //originally was going to check validity AND cast moves, changed to just check validity for simplicity -Michael
   let moveIsValid = false;
   
   const type = piece.type;
